@@ -207,7 +207,7 @@ async function boot() {
   if (!(window.crypto && crypto.subtle)) return app('<div class="center">這個瀏覽器不支援加密功能，請改用最新版 Safari、Chrome 或 Edge。</div>');
   S.appKey = lsGet().appKey || null;
   if (!gasUrl() || !S.appKey) return showKey();
-  app('<div class="center"><h1>' + esc(CONFIG.APP_NAME) + '</h1><p class="note">正在讀取 pCloud…</p></div>');
+  app('<div class="center"><h1>' + esc(CONFIG.APP_NAME) + '</h1><p class="note">正在讀取資料…</p></div>');
   try {
     const d = await cloud('load');
     if (!d.exists) return showSetup();
