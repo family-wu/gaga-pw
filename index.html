@@ -686,7 +686,26 @@ async function doImport() {
 ['click', 'keydown', 'touchstart', 'input'].forEach(ev => document.addEventListener(ev, () => { S.last = Date.now(); }, { passive: true }));
 function idleCheck() { if (S.key && Date.now() - S.last > CONFIG.IDLE_MINUTES * 60000) lock(`閒置超過 ${CONFIG.IDLE_MINUTES} 分鐘，已自動上鎖。`); }
 setInterval(idleCheck, 15000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
+// ---------- 自動同步：打開期間每 30 秒檢查一次，有新資料就自動更新 ----------
+let syncing = false;
+async function autoSync() {
+  if (!S.key || syncing || document.hidden) return;
+  if ($('#modal-root').innerHTML || $('#saving').textContent) return;   // 正在編輯或存檔時先不更新
+  syncing = true;
+  try {
+    const d = await cloud('load');
+    if (S.key && d.exists && d.hash !== S.hash && !$('#modal-root').innerHTML) {
+      const f = JSON.parse(d.content);
+      if (f.salt !== S.salt) { lock('主密碼已在其他裝置更換，請用新的主密碼解鎖。'); return; }
+      S.vault = await decryptJSON(S.key, f.data);
+      S.hash = d.hash;
+      renderList();
+      toast('已自動更新最新資料');
+    }
+  } catch (e) {} finally { syncing = false; }
+}
+setInterval(autoSync, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { idleCheck(); autoSync(); } });
 
 boot();
 </script>
