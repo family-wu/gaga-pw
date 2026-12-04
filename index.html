@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#a85a1c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GaGa密碼本">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon-512.png">
+<title>GaGa 專用密碼本</title>
+<style>
+:root{--bg:#f5f3ef;--card:#fff;--ink:#222;--muted:#777;--line:#e4e0d8;--accent:#a85a1c;--soft:#f6e9dd;--danger:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 110px}
+h1{font-size:20px;margin:0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top h1{flex:1}
+.icon-btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:15px;cursor:pointer;color:var(--ink)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:120px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;cursor:pointer;background:var(--accent);color:#fff}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--danger)}
+.btn.small{padding:6px 10px;font-size:14px}
+.full{width:100%;margin-top:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.card-head{padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.card-head .main{flex:1;min-width:0}
+.card-head .t{font-weight:600;word-break:break-all}
+.card-head .u{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:12px;color:var(--accent);background:var(--soft);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.card-body{padding:4px 14px 12px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.row .k{width:44px;font-size:13px;color:var(--muted);flex:none}
+.row .v{flex:1;min-width:0;word-break:break-all}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.row a{color:var(--accent)}
+.actions{display:flex;gap:8px;justify-content:flex-end;padding-top:10px}
+.fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));border-radius:999px;padding:14px 20px;box-shadow:0 4px 14px rgba(0,0,0,.2);font-size:16px}
+.center{max-width:400px;margin:9vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.center h1{margin-bottom:6px}
+.msg{color:var(--danger);font-size:14px;min-height:20px;margin-top:8px;white-space:pre-wrap}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.modal{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(26px + env(safe-area-inset-bottom))}
+.modal h2{font-size:18px;margin:0 0 4px}
+.modal h3{font-size:15px;margin:20px 0 6px;color:var(--accent)}
+@media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:16px}}
+.pw-wrap{display:flex;gap:6px}
+.pw-wrap input{flex:1}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;z-index:30;max-width:90vw}
+.empty{text-align:center;color:var(--muted);padding:40px 0;line-height:1.7}
+.btn-row{display:flex;gap:8px;margin-top:18px}
+.btn-row .btn{flex:1}
+.cat-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.cat-row input{flex:1;padding:8px 10px}
+.saving{position:fixed;top:calc(8px + env(safe-area-inset-top));right:12px;font-size:12px;color:var(--muted);z-index:5}
+.prev{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><div class="empty">載入中…</div></div>
+<div id="modal-root"></div>
+<div id="saving" class="saving"></div>
+
+<script>
+// ================== 設定 ==================
+const CONFIG = {
+  APP_NAME: 'GaGa 專用密碼本',
+  GAS_URL: '',
+  STORE_ID: 'gaga',                  // 這台裝置記住通行碼用的名稱
+  IDLE_MINUTES: 5,
+  DEFAULT_CATS: ['FULL MOON 店裡', '外送平台', 'GaGa', 'GaGa 媽媽（咪）', 'GaGa 爸爸', '銀行金融', '其他'],
+  IMPORT_SKIP: []                     // 從 Word 匯入時預設不勾選的分類（可自行加入）
+};
+// =========================================
+
+const ITER = 310000;
+const LS = 'pwbook:' + CONFIG.STORE_ID;
+const S = { appKey: null, hash: null, salt: null, iter: ITER, key: null, vault: null,
+            cat: '全部', q: '', open: null, last: Date.now(), parsed: null };
+
+// ---------- 小工具 ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = h => { $('#app').innerHTML = h; };
+const errText = e => (e && e.message) ? e.message : String(e);
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+function msg(t, sel) { const m = $(sel || '#msg'); if (m) m.textContent = t; }
+function setBtn(sel, busy, text) { const b = $(sel); if (b) { b.disabled = busy; b.textContent = text; } }
+function newId() { return Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, '0')).join(''); }
+function nowStr() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function lsGet() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } }
+function lsSet(o) { try { localStorage.setItem(LS, JSON.stringify(Object.assign(lsGet(), o))); } catch (e) {} }
+function lsDel(k) { try { const o = lsGet(); delete o[k]; localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} }
+function gasUrl() { return CONFIG.GAS_URL || lsGet().gasUrl || ''; }
+function saving(t) { $('#saving').textContent = t || ''; }
+
+// ---------- 加密（只在你的裝置上進行） ----------
+const enc = new TextEncoder(), dec = new TextDecoder();
+function b64(buf) { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+async function deriveKey(pw, saltB64, iter) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(saltB64), iterations: iter || ITER, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encryptJSON(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+  return b64(iv) + '.' + b64(ct);
+}
+async function decryptJSON(key, s) {
+  const p = String(s).split('.');
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(p[0]) }, key, unb64(p[1]));
+  return JSON.parse(dec.decode(pt));
+}
+function genPw(n) {
+  const cs = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?-_';
+  return Array.from(crypto.getRandomValues(new Uint32Array(n || 16)), x => cs[x % cs.length]).join('');
+}
+async function copyText(t) {
+  if (!t) return toast('沒有內容可複製');
+  try { await navigator.clipboard.writeText(t); toast('已複製'); return; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); toast(ok ? '已複製' : '無法自動複製，請手動選取');
+}
+
+// ---------- 連線（經由你的 Google Apps Script 存取 pCloud） ----------
+async function cloud(action, extra) {
+  let r;
+  try {
+    r = await fetch(gasUrl(), { method: 'POST', redirect: 'follow',
+      body: JSON.stringify(Object.assign({ key: S.appKey, action }, extra || {})) });
+  } catch (e) { throw new Error('連不上伺服器，請確認網路'); }
+  let d; try { d = await r.json(); } catch (e) { throw new Error('伺服器回應錯誤（請確認 Apps Script 網址和部署設定）'); }
+  if (d.error === 'BAD_KEY') { forgetKey(); throw new Error('BAD_KEY'); }
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+function forgetKey() { lsDel('appKey'); S.appKey = null; }
+
+// ---------- 存檔（含衝突處理） ----------
+async function packVault() {
+  return JSON.stringify({ app: 'pwbook', v: 1, salt: S.salt, iter: S.iter, data: await encryptJSON(S.key, S.vault) });
+}
+async function fetchRemoteVault() {
+  const d = await cloud('load');
+  if (!d.exists) throw new Error('pCloud 裡找不到資料檔');
+  const f = JSON.parse(d.content);
+  if (f.salt !== S.salt) throw new Error('KEY_CHANGED');
+  S.vault = await decryptJSON(S.key, f.data);
+  S.hash = d.hash;
+}
+// mutate：把修改套用到資料並存回 pCloud；如果別的裝置剛改過，會先抓最新的再重套一次
+async function mutate(fn) {
+  const backup = JSON.stringify(S.vault);
+  fn(S.vault);
+  saving('儲存中…');
+  try {
+    let r = await cloud('save', { content: await packVault(), expectHash: S.hash });
+    if (r.conflict) {
+      await fetchRemoteVault();
+      fn(S.vault);
+      r = await cloud('save', { content: await packVault(), expectHash: S.hash });
+      if (r.conflict) throw new Error('資料正在別的裝置上修改，請稍後再試');
+      toast('已合併其他裝置的最新資料');
+    }
+    S.hash = r.hash;
+    saving('');
+  } catch (e) {
+    saving('');
+    if (errText(e) === 'KEY_CHANGED') { lock('主密碼已在其他裝置更換，請用新的主密碼解鎖。'); throw e; }
+    S.vault = JSON.parse(backup);
+    throw e;
+  }
+}
+
+// ---------- 啟動 ----------
+async function boot() {
+  if (!(window.crypto && crypto.subtle)) return app('<div class="center">這個瀏覽器不支援加密功能，請改用最新版 Safari、Chrome 或 Edge。</div>');
+  S.appKey = lsGet().appKey || null;
+  if (!gasUrl() || !S.appKey) return showKey();
+  app('<div class="center"><h1>' + esc(CONFIG.APP_NAME) + '</h1><p class="note">正在讀取 pCloud…</p></div>');
+  try {
+    const d = await cloud('load');
+    if (!d.exists) return showSetup();
+    const f = JSON.parse(d.content);
+    S.salt = f.salt; S.iter = f.iter || ITER; S.hash = d.hash; S._data = f.data;
+    showUnlock();
+  } catch (e) {
+    if (errText(e) === 'BAD_KEY') return showKey('通行碼不正確，請重新輸入。');
+    app('<div class="center"><h1>' + esc(CONFIG.APP_NAME) + '</h1><div class="msg">' + esc(errText(e)) +
+      '</div><button class="btn full" onclick="boot()">重試</button><button class="btn ghost full" onclick="forgetKey();showKey()">重新輸入通行碼</button></div>');
+  }
+}
+
+function showKey(note) {
+  app(`<div class="center"><h1>${esc(CONFIG.APP_NAME)}</h1>
+    <p class="note">${note ? '<span style="color:var(--danger)">' + esc(note) + '</span><br>' : ''}
+    這台裝置第一次使用，請輸入<b>通行碼</b>（設定 Apps Script 時拿到的那一串），每台裝置只要輸入一次。</p>
+    ${CONFIG.GAS_URL ? '' : `<label>Apps Script 網址（…/exec）</label><input id="k-url" autocapitalize="off" autocomplete="off" value="${esc(gasUrl())}">`}
+    <label>通行碼</label><input id="k-key" type="password" autocapitalize="off" autocomplete="off">
+    <button class="btn full" onclick="saveKey()">確定</button><div id="msg" class="msg"></div></div>`);
+}
+function saveKey() {
+  const k = $('#k-key').value.trim(); const u = $('#k-url') ? $('#k-url').value.trim() : '';
+  if ($('#k-url') && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) return msg('Apps Script 網址應該是 https://script.google.com/… 結尾是 /exec');
+  if (!k) return msg('請輸入通行碼');
+  const o = { appKey: k }; if (u) o.gasUrl = u; lsSet(o); boot();
+}
+
+function showSetup() {
+  app(`<div class="center"><h1>${esc(CONFIG.APP_NAME)}</h1>
+    <p class="note">已連上 pCloud。第一次使用，請設定<b>主密碼</b>，之後每次打開都要輸入。<br>
+    ⚠️ 主密碼不會存在任何地方，<b>忘記就無法打開資料</b>，請寫在紙上收好。</p>
+    <label>主密碼（至少 8 個字元）</label><input id="p1" type="password" autocomplete="new-password">
+    <label>再輸入一次</label><input id="p2" type="password" autocomplete="new-password">
+    <button id="go" class="btn full" onclick="doSetup()">建立密碼本</button>
+    <div id="msg" class="msg"></div></div>`);
+}
+async function doSetup() {
+  const a = $('#p1').value, b = $('#p2').value;
+  if (a.length < 8) return msg('主密碼至少要 8 個字元');
+  if (a !== b) return msg('兩次輸入的不一樣');
+  setBtn('#go', true, '建立中…');
+  try {
+    S.salt = b64(crypto.getRandomValues(new Uint8Array(16))); S.iter = ITER;
+    S.key = await deriveKey(a, S.salt, S.iter);
+    S.vault = { cats: CONFIG.DEFAULT_CATS.slice(), items: [] };
+    S.hash = null;
+    const r = await cloud('save', { content: await packVault(), expectHash: null });
+    if (r.conflict) throw new Error('pCloud 裡已經有資料檔了，請重新整理頁面。');
+    S.hash = r.hash; S.last = Date.now();
+    showMain();
+  } catch (e) { S.key = null; setBtn('#go', false, '建立密碼本'); msg('建立失敗：' + errText(e)); }
+}
+
+function showUnlock(note) {
+  app(`<div class="center"><h1>🔒 ${esc(CONFIG.APP_NAME)}</h1>
+    ${note ? '<p class="note">' + esc(note) + '</p>' : ''}
+    <label>主密碼</label>
+    <input id="pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doUnlock()">
+    <button id="go" class="btn full" onclick="doUnlock()">解鎖</button>
+    <div id="msg" class="msg"></div></div>`);
+  setTimeout(() => { const p = $('#pw'); if (p) p.focus(); }, 60);
+}
+async function doUnlock() {
+  const pw = $('#pw').value; if (!pw) return;
+  setBtn('#go', true, '解鎖中…'); msg('');
+  try {
+    const key = await deriveKey(pw, S.salt, S.iter);
+    let v; try { v = await decryptJSON(key, S._data); } catch (e) { setBtn('#go', false, '解鎖'); return msg('主密碼錯誤'); }
+    S.key = key; S.vault = v; S.vault.cats = S.vault.cats || CONFIG.DEFAULT_CATS.slice(); S.vault.items = S.vault.items || [];
+    S._data = null; S.last = Date.now();
+    showMain();
+  } catch (e) { setBtn('#go', false, '解鎖'); msg(errText(e)); }
+}
+async function lock(note) {
+  S.key = null; S.vault = null; S.open = null; closeModal();
+  try {
+    const d = await cloud('load');
+    if (d.exists) { const f = JSON.parse(d.content); S.salt = f.salt; S.iter = f.iter || ITER; S.hash = d.hash; S._data = f.data; }
+  } catch (e) { return boot(); }
+  showUnlock(note);
+}
+async function refresh() {
+  saving('讀取中…');
+  try { await fetchRemoteVault(); saving(''); renderList(); toast('已更新為最新資料'); }
+  catch (e) { saving(''); if (errText(e) === 'KEY_CHANGED') lock('主密碼已在其他裝置更換，請用新的主密碼解鎖。'); else toast(errText(e)); }
+}
+
+// ---------- 主畫面 ----------
+function showMain() {
+  S.open = null;
+  app(`<div class="top"><h1>${esc(CONFIG.APP_NAME)}</h1>
+      <button class="icon-btn" title="重新整理" onclick="refresh()">🔄</button>
+      <button class="icon-btn" title="設定" onclick="showSettings()">⚙️</button>
+      <button class="icon-btn" title="上鎖" onclick="lock()">🔒</button></div>
+    <input id="q" type="search" placeholder="🔍 搜尋名稱、帳號、備註…" value="${esc(S.q)}" oninput="S.q=this.value;renderList()">
+    <div id="chips" class="chips"></div>
+    <div id="list"></div>
+    <button class="btn fab" onclick="editItem()">＋ 新增</button>`);
+  renderList();
+}
+function allCats() {
+  const c = S.vault.cats.slice();
+  S.vault.items.forEach(i => { if (i.cat && !c.includes(i.cat)) c.push(i.cat); });
+  return c;
+}
+function item(id) { return S.vault.items.find(x => x.id === id); }
+function renderList() {
+  if (!S.vault) return;
+  const items = S.vault.items, counts = {};
+  items.forEach(i => { counts[i.cat] = (counts[i.cat] || 0) + 1; });
+  $('#chips').innerHTML = ['全部'].concat(allCats()).map((c, idx) => {
+    const n = c === '全部' ? items.length : (counts[c] || 0);
+    return `<button class="chip ${S.cat === c ? 'on' : ''}" data-cat="${esc(c)}" onclick="S.cat=this.dataset.cat;S.open=null;renderList()">${esc(c)} ${n}</button>`;
+  }).join('');
+
+  const q = S.q.trim().toLowerCase();
+  const list = items.filter(i => (S.cat === '全部' || i.cat === S.cat) &&
+      (!q || [i.title, i.user, i.url, i.note, i.cat].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'zh-Hant'));
+
+  if (!list.length) {
+    $('#list').innerHTML = `<div class="empty">${items.length ? '找不到符合的資料' :
+      '還沒有資料<br>按右下角「＋ 新增」，或到 ⚙️ 設定裡「從 Word 匯入」'}</div>`;
+    return;
+  }
+  $('#list').innerHTML = list.map(i => {
+    const sub = i.user || '';
+    let body = '';
+    if (S.open === i.id) {
+      const noteRows = (i.note || '').split('\n').filter(l => l.trim()).map((l, n) =>
+        `<div class="row"><span class="v mono">${esc(l)}</span><button class="btn ghost small" onclick="copyLine('${i.id}',${n})">複製</button></div>`).join('');
+      body = `<div class="card-body">
+        ${i.user ? `<div class="row"><span class="k">帳號</span><span class="v mono">${esc(i.user)}</span><button class="btn ghost small" onclick="copyField('${i.id}','user')">複製</button></div>` : ''}
+        ${i.pass ? `<div class="row"><span class="k">密碼</span><span class="v mono" id="pv-${i.id}">••••••••</span>
+          <button class="btn ghost small" onclick="togglePw('${i.id}',this)">顯示</button>
+          <button class="btn ghost small" onclick="copyField('${i.id}','pass')">複製</button></div>` : ''}
+        ${i.url ? `<div class="row"><span class="k">網址</span><span class="v"><a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener noreferrer">${esc(i.url)}</a></span></div>` : ''}
+        ${noteRows ? `<div class="note" style="margin-top:8px">內容</div>${noteRows}` : ''}
+        <div class="note" style="margin-top:8px">最後更新：${esc(i.updated || '')}</div>
+        <div class="actions"><button class="btn ghost small" onclick="askDelete('${i.id}')">刪除</button>
+          <button class="btn small" onclick="editItem('${i.id}')">編輯</button></div></div>`;
+    }
+    return `<div class="card"><div class="card-head" onclick="toggleOpen('${i.id}')">
+        <div class="main"><div class="t">${esc(i.title)}</div>${sub ? `<div class="u">${esc(sub)}</div>` : ''}</div>
+        <span class="badge">${esc(i.cat)}</span></div>${body}</div>`;
+  }).join('');
+}
+function safeUrl(u) { u = String(u).trim(); return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
+function toggleOpen(id) { S.open = S.open === id ? null : id; renderList(); }
+function copyField(id, f) { const i = item(id); if (i) copyText(i[f]); }
+function copyLine(id, n) { const i = item(id); if (!i) return; const l = (i.note || '').split('\n').filter(x => x.trim())[n] || ''; copyText(l.trim()); }
+function togglePw(id, btn) {
+  const el = $('#pv-' + id), i = item(id);
+  if (btn.textContent === '顯示') { el.textContent = i.pass; btn.textContent = '隱藏'; }
+  else { el.textContent = '••••••••'; btn.textContent = '顯示'; }
+}
+
+// ---------- 視窗 ----------
+function openModal(h) { $('#modal-root').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${h}</div></div>`; }
+function closeModal() { $('#modal-root').innerHTML = ''; }
+
+function editItem(id) {
+  const i = id ? item(id) : { cat: S.cat !== '全部' ? S.cat : S.vault.cats[0], title: '', user: '', pass: '', url: '', note: '' };
+  const cats = allCats();
+  openModal(`<h2>${id ? '編輯' : '新增'}</h2>
+    <label>分類</label><select id="f-cat">${cats.map(c => `<option ${c === i.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <label>名稱（例如：Gmail、玉山銀行、Uber Eats 商家）</label><input id="f-title" value="${esc(i.title)}">
+    <label>帳號 / Email / 手機</label><input id="f-user" value="${esc(i.user)}" autocomplete="off" autocapitalize="off">
+    <label>密碼</label>
+    <div class="pw-wrap"><input id="f-pass" type="password" value="${esc(i.pass)}" autocomplete="new-password" autocapitalize="off">
+      <button class="btn ghost small" onclick="const p=$('#f-pass');p.type=p.type==='password'?'text':'password'">👁</button>
+      <button class="btn ghost small" title="產生強密碼" onclick="const p=$('#f-pass');p.value=genPw(16);p.type='text'">🎲</button></div>
+    <label>網址（可不填）</label><input id="f-url" value="${esc(i.url)}" autocapitalize="off" inputmode="url">
+    <label>內容 / 備註（每一行都可以單獨複製）</label><textarea id="f-note">${esc(i.note)}</textarea>
+    <div class="btn-row"><button class="btn ghost" onclick="closeModal()">取消</button>
+      <button id="f-save" class="btn" onclick="saveItem('${id || ''}')">儲存</button></div>
+    <div id="f-msg" class="msg"></div>`);
+}
+async function saveItem(id) {
+  const it = { cat: $('#f-cat').value, title: $('#f-title').value.trim(), user: $('#f-user').value.trim(),
+    pass: $('#f-pass').value, url: $('#f-url').value.trim(), note: $('#f-note').value, updated: nowStr() };
+  if (!it.title) return msg('請輸入名稱', '#f-msg');
+  setBtn('#f-save', true, '儲存中…');
+  const nid = id || newId();
+  try {
+    await mutate(v => {
+      const idx = v.items.findIndex(x => x.id === nid);
+      if (idx >= 0) v.items[idx] = Object.assign({ id: nid }, it); else v.items.push(Object.assign({ id: nid }, it));
+    });
+    closeModal(); S.open = nid; renderList(); toast('已儲存');
+  } catch (e) { setBtn('#f-save', false, '儲存'); msg('儲存失敗：' + errText(e), '#f-msg'); }
+}
+function askDelete(id) {
+  const i = item(id);
+  openModal(`<h2>刪除「${esc(i.title)}」？</h2><p class="note">刪除後無法從這裡復原（pCloud 會保留舊版本檔案）。</p>
+    <div class="btn-row"><button class="btn ghost" onclick="closeModal()">取消</button>
+    <button id="d-go" class="btn danger" onclick="doDelete('${id}')">確定刪除</button></div><div id="d-msg" class="msg"></div>`);
+}
+async function doDelete(id) {
+  setBtn('#d-go', true, '刪除中…');
+  try { await mutate(v => { v.items = v.items.filter(x => x.id !== id); }); S.open = null; closeModal(); renderList(); toast('已刪除'); }
+  catch (e) { setBtn('#d-go', false, '確定刪除'); msg('刪除失敗：' + errText(e), '#d-msg'); }
+}
+
+// ---------- 設定 ----------
+function showSettings() {
+  const cats = S.vault.cats;
+  openModal(`<h2>設定</h2>
+    <h3>分類</h3>
+    <div id="cat-list">${cats.map((c, n) => `<div class="cat-row"><input value="${esc(c)}" data-old="${esc(c)}">
+      <button class="btn ghost small" onclick="moveCat(${n},-1)">↑</button>
+      <button class="btn ghost small" onclick="moveCat(${n},1)">↓</button>
+      <button class="btn ghost small" onclick="delCat(${n})">刪除</button></div>`).join('')}</div>
+    <div class="cat-row"><input id="new-cat" placeholder="新增分類名稱"><button class="btn ghost small" onclick="addCat()">新增</button></div>
+    <button id="cat-save" class="btn small" onclick="saveCats()">儲存分類名稱</button>
+    <div id="cat-msg" class="msg"></div>
+
+    <h3>匯入資料</h3>
+    <p class="note">從你整理好的 Word 檔（.docx）一次匯入。檔案只在這台裝置上讀取，不會上傳原檔。</p>
+    <button class="btn ghost small" onclick="showImport()">從 Word 匯入…</button>
+
+    <h3>主密碼</h3>
+    <button class="btn ghost small" onclick="showRekey()">更換主密碼…</button>
+
+    <h3>備份</h3>
+    <p class="note">pCloud 每次存檔都會自動保留舊版本。也可以另外下載一份加密備份（打開仍需要主密碼）。</p>
+    <button class="btn ghost small" onclick="downloadBackup()">下載加密備份</button>
+
+    <h3>這台裝置</h3>
+    <p class="note">共 ${S.vault.items.length} 筆・閒置 ${CONFIG.IDLE_MINUTES} 分鐘自動上鎖。換手機或不用這台裝置時，可以清除這台記住的通行碼。</p>
+    <button class="btn ghost small" onclick="logoutDevice()">清除這台裝置的通行碼</button>
+    <div class="btn-row"><button class="btn ghost" onclick="closeModal()">關閉</button></div>`);
+}
+function readCatInputs() { return Array.from(document.querySelectorAll('#cat-list input')).map(x => ({ old: x.dataset.old, val: x.value.trim() })); }
+function moveCat(n, d) {
+  const m = n + d; if (m < 0 || m >= S.vault.cats.length) return;
+  const rows = readCatInputs(); const t = rows[n]; rows[n] = rows[m]; rows[m] = t;
+  renderCatRows(rows);
+}
+function renderCatRows(rows) {
+  $('#cat-list').innerHTML = rows.map((r, n) => `<div class="cat-row"><input value="${esc(r.val)}" data-old="${esc(r.old)}">
+    <button class="btn ghost small" onclick="moveCat(${n},-1)">↑</button>
+    <button class="btn ghost small" onclick="moveCat(${n},1)">↓</button>
+    <button class="btn ghost small" onclick="delCat(${n})">刪除</button></div>`).join('');
+}
+function addCat() {
+  const v = $('#new-cat').value.trim(); if (!v) return;
+  const rows = readCatInputs(); if (rows.some(r => r.val === v)) return msg('已經有這個分類', '#cat-msg');
+  rows.push({ old: '', val: v }); renderCatRows(rows); $('#new-cat').value = '';
+  msg('記得按「儲存分類名稱」', '#cat-msg');
+}
+function delCat(n) {
+  const rows = readCatInputs(); const r = rows[n];
+  const used = S.vault.items.filter(i => i.cat === r.old).length;
+  if (used) return msg(`「${r.old}」還有 ${used} 筆資料，請先把資料改到別的分類再刪除`, '#cat-msg');
+  rows.splice(n, 1); renderCatRows(rows); msg('記得按「儲存分類名稱」', '#cat-msg');
+}
+async function saveCats() {
+  const rows = readCatInputs().filter(r => r.val);
+  const names = rows.map(r => r.val);
+  if (new Set(names).size !== names.length) return msg('分類名稱不能重複', '#cat-msg');
+  setBtn('#cat-save', true, '儲存中…');
+  try {
+    await mutate(v => {
+      rows.forEach(r => { if (r.old && r.old !== r.val) v.items.forEach(i => { if (i.cat === r.old) i.cat = r.val; }); });
+      v.cats = names;
+    });
+    if (!names.includes(S.cat)) S.cat = '全部';
+    renderList(); showSettings(); toast('分類已儲存');
+  } catch (e) { setBtn('#cat-save', false, '儲存分類名稱'); msg('儲存失敗：' + errText(e), '#cat-msg'); }
+}
+async function downloadBackup() {
+  const blob = new Blob([await packVault()], { type: 'application/octet-stream' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'GaGa密碼本備份_' + nowStr().slice(0, 10) + '.vault'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function logoutDevice() { forgetKey(); S.key = null; S.vault = null; closeModal(); showKey('已清除這台裝置的通行碼'); }
+
+function showRekey() {
+  openModal(`<h2>更換主密碼</h2>
+    <p class="note">更換後，資料會用新主密碼重新加密。其他裝置下次打開時要輸入新主密碼。</p>
+    <label>目前的主密碼</label><input id="s-cur" type="password" autocomplete="current-password">
+    <label>新主密碼（至少 8 個字元）</label><input id="s-n1" type="password" autocomplete="new-password">
+    <label>再輸入一次新主密碼</label><input id="s-n2" type="password" autocomplete="new-password">
+    <div class="btn-row"><button class="btn ghost" onclick="showSettings()">返回</button>
+      <button id="s-go" class="btn" onclick="doRekey()">更換</button></div>
+    <div id="s-msg" class="msg"></div>`);
+}
+async function doRekey() {
+  const cur = $('#s-cur').value, n1 = $('#s-n1').value, n2 = $('#s-n2').value;
+  if (n1.length < 8) return msg('新主密碼至少要 8 個字元', '#s-msg');
+  if (n1 !== n2) return msg('兩次輸入的新主密碼不一樣', '#s-msg');
+  setBtn('#s-go', true, '處理中…');
+  try {
+    try { const k = await deriveKey(cur, S.salt, S.iter); await fetchRemoteVaultWith(k); }
+    catch (e) { setBtn('#s-go', false, '更換'); return msg(errText(e) === 'BADPW' ? '目前的主密碼錯誤' : errText(e), '#s-msg'); }
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    const key = await deriveKey(n1, salt, ITER);
+    const content = JSON.stringify({ app: 'pwbook', v: 1, salt, iter: ITER, data: await encryptJSON(key, S.vault) });
+    const r = await cloud('save', { content, expectHash: S.hash });
+    if (r.conflict) throw new Error('資料剛被別的裝置修改，請重新整理後再試');
+    S.salt = salt; S.iter = ITER; S.key = key; S.hash = r.hash;
+    closeModal(); toast('主密碼已更換');
+  } catch (e) { setBtn('#s-go', false, '更換'); msg('更換失敗：' + errText(e), '#s-msg'); }
+}
+async function fetchRemoteVaultWith(k) {
+  const d = await cloud('load'); const f = JSON.parse(d.content);
+  if (f.salt !== S.salt) throw new Error('主密碼已在其他裝置更換過，請先上鎖再用新主密碼解鎖');
+  try { S.vault = await decryptJSON(k, f.data); } catch (e) { throw new Error('BADPW'); }
+  S.hash = d.hash;
+}
+
+// ---------- 從 Word 匯入（只在這台裝置上解析） ----------
+function showImport() {
+  S.parsed = null;
+  openModal(`<h2>從 Word 匯入</h2>
+    <p class="note">選擇你的 Word 檔（.docx）。程式會依照空白行切成一筆一筆，並依開頭的「我／GaGa／店裡／咪…」自動分類。
+    每一筆的內容會完整放進「內容」欄，匯入後可以再編輯。</p>
+    <input type="file" id="imp-file" accept=".docx" onchange="parseDocx(this.files[0])">
+    <p class="note" style="margin-top:12px">或者：在 Word 裡全選、複製，貼在下面</p>
+    <textarea id="imp-text" placeholder="貼上 Word 的文字…" style="min-height:90px"></textarea>
+    <button class="btn ghost small" style="margin-top:6px" onclick="parseText($('#imp-text').value)">分析貼上的文字</button>
+    <div id="imp-prev" style="margin-top:14px"></div>
+    <div class="btn-row"><button class="btn ghost" onclick="showSettings()">返回</button>
+      <button id="imp-go" class="btn" disabled onclick="doImport()">匯入</button></div>
+    <div id="imp-msg" class="msg"></div>`);
+}
+function loadJSZip() {
+  if (window.JSZip) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'jszip.min.js';
+    s.onload = ok; s.onerror = () => no(new Error('無法載入 Word 解析工具，請改用「貼上文字」'));
+    document.head.appendChild(s);
+  });
+}
+async function parseDocx(file) {
+  if (!file) return;
+  msg('讀取中…', '#imp-msg');
+  try {
+    await loadJSZip();
+    const zip = await JSZip.loadAsync(file);
+    const xml = await zip.file('word/document.xml').async('string');
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const lines = [];
+    const body = doc.getElementsByTagNameNS(W, 'body')[0];
+    const paras = body.getElementsByTagNameNS(W, 'p');
+    for (const p of paras) {
+      let s = '';
+      (function walk(n) {
+        for (const c of n.childNodes) {
+          if (c.nodeType !== 1) continue;
+          if (c.namespaceURI === W && c.localName === 't') s += c.textContent;
+          else if (c.namespaceURI === W && c.localName === 'tab') s += '\t';
+          else if (c.namespaceURI === W && (c.localName === 'br' || c.localName === 'cr')) s += '\n';
+          else if (!(c.namespaceURI === W && c.localName === 'p')) walk(c);
+        }
+      })(p);
+      s.split('\n').forEach(x => lines.push(x));
+    }
+    msg('', '#imp-msg');
+    showParsed(parseLines(lines));
+  } catch (e) { msg('讀取失敗：' + errText(e), '#imp-msg'); }
+}
+function parseText(t) { if (!t.trim()) return; showParsed(parseLines(t.replace(/\r/g, '').split('\n'))); }
+
+const OWNER_RULES = [
+  [/^(我Annie|我的|我之前|我|Annie)$/i, 'Annie'],
+  [/^GaGa\s*爸爸$/i, 'GaGa 爸爸'],
+  [/^咪/, 'GaGa 媽媽（咪）'],
+  [/^GaGa$/i, 'GaGa'],
+  [/^(店裡.*|滿月蛋餅鋪|Fullmoon\s*滿月蛋餅鋪|FULL\s*MOON.*)$/i, 'FULL MOON 店裡'],
+  [/^秀珠$/, '秀珠'],
+  [/^Sky$/i, 'Sky']
+];
+function ownerOf(line) { for (const [re, c] of OWNER_RULES) if (re.test(line.trim())) return c; return null; }
+function looksLikeValue(l) { return /@|\d{3,}|\*/.test(l) && !/[一-鿿]/.test(l); }
+function parseLines(lines) {
+  // 1) 依空白行切成區塊
+  const blocks = []; let cur = [];
+  lines.forEach(l => { const s = l.trim(); if (!s) { if (cur.length) blocks.push(cur); cur = []; } else cur.push(s); });
+  if (cur.length) blocks.push(cur);
+  // 2) 合併「只有一行標題、下一段是帳密」的情況
+  const merged = [];
+  for (let i = 0; i < blocks.length; i++) {
+    let b = blocks[i].filter(l => !/^[-—－]+$/.test(l));
+    if (!b.length) continue;
+    const nx = blocks[i + 1];
+    if (b.length === 1 && !ownerOf(b[0]) && !/^以下.*都是我的/.test(b[0]) && nx && !ownerOf(nx[0]) && looksLikeValue(nx[0])) {
+      b = b.concat(nx); i++;
+    }
+    merged.push(b);
+  }
+  // 3) 判斷分類、名稱、內容
+  let def = '未分類'; const out = [];
+  for (const b of merged) {
+    if (b.length === 1 && /^以下.*都是我的/.test(b[0])) { def = 'Annie'; continue; }
+    let cat = ownerOf(b[0]), rest = b;
+    if (cat) {
+      rest = b.slice(1);
+      if (/[（(]/.test(b[0])) rest = [b[0]].concat(rest);   // 保留像「店裡(待再確認)」的說明
+    } else if (/店裡/.test(b[0])) cat = 'FULL MOON 店裡';
+    else if (/GaGa/i.test(b[0])) cat = 'GaGa';
+    else cat = def;
+    if (!rest.length) continue;
+    const title = rest[0].replace(/[:：]\s*$/, '').slice(0, 60);
+    out.push({ cat, title, user: '', pass: '', url: '', note: rest.join('\n') });
+  }
+  return out;
+}
+function showParsed(list) {
+  S.parsed = list;
+  const counts = {}; list.forEach(i => { counts[i.cat] = (counts[i.cat] || 0) + 1; });
+  const skip = CONFIG.IMPORT_SKIP || [];
+  const already = S.vault.items.length;
+  $('#imp-prev').innerHTML = `<div class="note">找到 <b>${list.length}</b> 筆，請勾選要匯入的分類：</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0">${Object.entries(counts).map(([c, n]) =>
+      `<label style="margin:0;color:var(--ink);font-size:15px;display:flex;align-items:center;gap:6px"><input type="checkbox" class="imp-cat" value="${esc(c)}" ${skip.includes(c) ? '' : 'checked'} onchange="updImpPrev()" style="width:auto">${esc(c)} ${n}</label>`).join('')}</div>
+    <div class="prev" id="imp-list"></div>
+    ${already ? `<p class="note" style="color:var(--danger)">密碼本裡已經有 ${already} 筆資料，匯入會再新增，不會覆蓋。</p>` : ''}`;
+  updImpPrev();
+}
+function impCats() { return Array.from(document.querySelectorAll('.imp-cat')).filter(x => x.checked).map(x => x.value); }
+function updImpPrev() {
+  const cats = impCats(); const sel = S.parsed.filter(i => cats.includes(i.cat));
+  $('#imp-list').innerHTML = sel.map(i => `<div><span class="badge">${esc(i.cat)}</span> ${esc(i.title)}</div>`).join('') || '<div class="note">沒有勾選任何分類</div>';
+  $('#imp-go').disabled = !sel.length; $('#imp-go').textContent = sel.length ? `匯入 ${sel.length} 筆` : '匯入';
+}
+async function doImport() {
+  if (!S.parsed || !S.parsed.length) return;
+  setBtn('#imp-go', true, '匯入中…');
+  const t = nowStr();
+  const cats = impCats();
+  const add = S.parsed.filter(i => cats.includes(i.cat)).map(i => Object.assign({ id: newId(), updated: t }, i));
+  if (!add.length) { setBtn('#imp-go', false, '匯入'); return; }
+  try {
+    await mutate(v => {
+      add.forEach(i => { if (!v.cats.includes(i.cat)) v.cats.push(i.cat); });
+      const ids = new Set(v.items.map(x => x.id));
+      add.forEach(i => { if (!ids.has(i.id)) v.items.push(i); });
+    });
+    S.parsed = null; closeModal(); S.cat = '全部'; renderList();
+    toast(`已匯入 ${add.length} 筆`);
+  } catch (e) { setBtn('#imp-go', false, '匯入'); msg('匯入失敗：' + errText(e), '#imp-msg'); }
+}
+
+// ---------- 閒置自動上鎖 ----------
+['click', 'keydown', 'touchstart', 'input'].forEach(ev => document.addEventListener(ev, () => { S.last = Date.now(); }, { passive: true }));
+function idleCheck() { if (S.key && Date.now() - S.last > CONFIG.IDLE_MINUTES * 60000) lock(`閒置超過 ${CONFIG.IDLE_MINUTES} 分鐘，已自動上鎖。`); }
+setInterval(idleCheck, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
+
+boot();
+</script>
+</body>
+</html>
