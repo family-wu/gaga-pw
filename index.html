@@ -642,7 +642,8 @@ function parseLines(lines) {
     else cat = def;
     if (!rest.length) continue;
     const title = rest[0].replace(/[:：]\s*$/, '').slice(0, 60);
-    out.push({ cat, title, user: '', pass: '', url: '', note: rest.join('\n') });
+    const noteLines = (rest.length > 1 && rest[0].replace(/[:：]\s*$/, '') === title) ? rest.slice(1) : rest;   // 名稱那一行不重複放進內容
+    out.push({ cat, title, user: '', pass: '', url: '', note: noteLines.join('\n') });
   }
   return out;
 }
