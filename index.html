@@ -78,6 +78,46 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 .backbar .ttl{font-weight:600;font-size:17px;flex:1}
 .backbar .ct{font-size:13px;color:var(--muted)}
 .menu-btn{display:block;width:100%;text-align:left;margin-top:8px}
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.list-row:last-child{border-bottom:0}
+.list-row:active{background:var(--soft)}
+.list-row .main{flex:1;min-width:0}
+.list-row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-row .u{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.av{width:38px;height:38px;border-radius:11px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
+.chev{color:#bbb;font-size:22px;flex:none}
+.sec{font-size:13px;color:var(--muted);margin:18px 2px 8px;font-weight:600}
+.search-wrap{position:relative}
+.search-wrap input{padding-right:40px}
+.search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#d9d6cf;color:#fff;border-radius:50%;width:24px;height:24px;font-size:14px;cursor:pointer;line-height:24px;padding:0}
+.dtl-head{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+.dtl-head .sp{flex:1}
+.dtl-title{font-size:23px;font-weight:700;margin:6px 2px 4px;word-break:break-all}
+.field{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}
+.field .lbl{font-size:12px;color:var(--muted);margin-bottom:2px}
+.field .frow{display:flex;align-items:center;gap:8px}
+.field .val{flex:1;min-width:0;font-size:17px;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
+.tapline{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.tapline:last-child{border-bottom:0}
+.tapline:active{background:var(--soft)}
+.tapline .val{flex:1;min-width:0;font-size:16px;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
+.tapline .ci{color:var(--accent);font-size:13px;flex:none}
+.tip{background:#fff8e6;border:1px solid #f1dfae;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6;margin-top:12px;color:#6b5517}
+.cat-chips{display:flex;flex-wrap:wrap;gap:6px}
+.qline{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.qline .val{flex:1;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all}
+.qline .btn{padding:5px 8px;font-size:13px}
+.sheet-actions{position:sticky;bottom:-28px;background:var(--card);padding:12px 0 6px;margin-top:14px;border-top:1px solid var(--line);display:flex;gap:8px}
+.sheet-actions .btn{flex:1}
+.banner{display:flex;align-items:center;gap:10px;background:#fff8e6;border:1px solid #f1dfae;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px;color:#6b5517}
+.banner .btn{white-space:nowrap}
+.ar{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ar input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}
+.ar .main{flex:1;min-width:0}
+.ar .t{font-weight:600}
+.ar .kv{font-size:14px;color:var(--muted);word-break:break-all}
+.ar .kv b{color:var(--ink);font-weight:500;font-family:ui-monospace,Menlo,Consolas,monospace}
 .prev{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.7}
 </style>
 </head>
@@ -101,7 +141,7 @@ const CONFIG = {
 const ITER = 310000;
 const LS = 'pwbook:' + CONFIG.STORE_ID;
 const S = { appKey: null, hash: null, salt: null, iter: ITER, key: null, vault: null,
-            cat: '全部', q: '', open: null, last: Date.now(), parsed: null };
+            cat: '全部', q: '', open: null, itemId: null, last: Date.now(), parsed: null };
 
 // ---------- 小工具 ----------
 const $ = s => document.querySelector(s);
@@ -142,14 +182,14 @@ function genPw(n) {
   const cs = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?-_';
   return Array.from(crypto.getRandomValues(new Uint32Array(n || 16)), x => cs[x % cs.length]).join('');
 }
-async function copyText(t) {
+async function copyText(t, label) {
   if (!t) return toast('沒有內容可複製');
-  try { await navigator.clipboard.writeText(t); toast('已複製'); return; } catch (e) {}
+  try { await navigator.clipboard.writeText(t); toast(label || '已複製'); return; } catch (e) {}
   const ta = document.createElement('textarea');
   ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length);
   let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-  ta.remove(); toast(ok ? '已複製' : '無法自動複製，請手動選取');
+  ta.remove(); toast(ok ? (label || '已複製') : '無法自動複製，請手動選取');
 }
 
 // ---------- 連線（經由你的 Google Apps Script 存取 pCloud） ----------
@@ -283,7 +323,7 @@ async function doUnlock() {
   } catch (e) { setBtn('#go', false, '解鎖'); msg(errText(e)); }
 }
 async function lock(note) {
-  S.key = null; S.vault = null; S.open = null; closeModal();
+  S.key = null; S.vault = null; S.open = null; S.itemId = null; closeModal();
   try {
     const d = await cloud('load');
     if (d.exists) { const f = JSON.parse(d.content); S.salt = f.salt; S.iter = f.iter || ITER; S.hash = d.hash; S._data = f.data; }
@@ -302,7 +342,8 @@ function showMain() {
   app(`<div class="top"><h1>${esc(CONFIG.APP_NAME)}</h1>
       <button class="icon-btn" title="更多" onclick="showMenu()">⋯</button>
       <button class="icon-btn" title="上鎖" onclick="lock()">🔒</button></div>
-    <input id="q" type="search" placeholder="🔍 搜尋名稱、帳號、備註…" value="${esc(S.q)}" oninput="S.q=this.value;S.open=null;renderList()">
+    <div class="search-wrap"><input id="q" type="search" placeholder="🔍 搜尋名稱、帳號、備註…" value="${esc(S.q)}" oninput="onSearch(this.value)">
+      <button class="search-clear" id="q-clear" style="display:${S.q ? 'block' : 'none'}" onclick="clearSearch()" aria-label="清除">✕</button></div>
     <div id="list"></div>
     <button class="btn fab" onclick="editItem()">＋ 新增</button>`);
   renderList();
@@ -310,6 +351,7 @@ function showMain() {
 function showMenu() {
   openModal(`<h2>更多</h2>
     <button class="btn ghost menu-btn" onclick="closeModal();refresh()">🔄　重新整理（抓取最新資料）</button>
+    <button class="btn ghost menu-btn" onclick="showAutoTidy()">⚡　自動整理帳號密碼</button>
     <button class="btn ghost menu-btn" onclick="showSettings()">⚙️　設定（分類、匯入、主密碼、備份）</button>
     <button class="btn ghost menu-btn" onclick="closeModal()">取消</button>`);
 }
@@ -320,14 +362,20 @@ function catIcon(c) {
   if (/媽|咪/.test(c)) return '👩';
   if (/爸/.test(c)) return '👨';
   if (/家人|家庭|家/.test(c)) return '👨‍👩‍👧';
+  if (/^Annie$/i.test(c)) return '👤';
   if (/GaGa/i.test(c)) return '🙋‍♀️';
+  if (/Sky|秀珠/.test(c)) return '🧑';
   if (/Email|信箱|郵件/i.test(c)) return '✉️';
   if (/社群/.test(c)) return '💬';
   if (/購物/.test(c)) return '🛒';
   if (/其他|未分類/.test(c)) return '📁';
   return '🔑';
 }
-function goCat(c) { S.cat = c; S.open = null; renderList(); window.scrollTo(0, 0); }
+function goCat(c) { S.cat = c; S.itemId = null; renderList(); window.scrollTo(0, 0); }
+function onSearch(v) { S.q = v; S.itemId = null; $('#q-clear').style.display = v ? 'block' : 'none'; renderList(); }
+function clearSearch() { S.q = ''; $('#q').value = ''; $('#q-clear').style.display = 'none'; renderList(); }
+function openItem(id) { S.itemId = id; renderList(); window.scrollTo(0, 0); }
+function closeItem() { S.itemId = null; renderList(); window.scrollTo(0, 0); }
 function allCats() {
   const c = S.vault.cats.slice();
   S.vault.items.forEach(i => { if (i.cat && !c.includes(i.cat)) c.push(i.cat); });
@@ -338,52 +386,154 @@ function renderList() {
   if (!S.vault) return;
   const items = S.vault.items, counts = {};
   items.forEach(i => { counts[i.cat] = (counts[i.cat] || 0) + 1; });
-  const q = S.q.trim().toLowerCase();
 
+  if (S.itemId) {
+    const it = item(S.itemId);
+    if (it) { $('#list').innerHTML = detailHtml(it); return; }
+    S.itemId = null;
+  }
+  const q = S.q.trim().toLowerCase();
   if (q) {
     const list = items.filter(i => [i.title, i.user, i.url, i.note, i.cat].join(' ').toLowerCase().includes(q));
-    $('#list').innerHTML = `<div class="backbar"><span class="ttl">搜尋結果</span><span class="ct">${list.length} 筆</span></div>` +
-      (list.length ? cardsHtml(list) : '<div class="empty">找不到符合的資料</div>');
+    $('#list').innerHTML = `<div class="sec">搜尋結果　${list.length} 筆</div>` +
+      (list.length ? rowsHtml(list, true) : '<div class="empty">找不到符合的資料</div>');
     return;
   }
   if (S.cat === '全部' || !counts[S.cat]) {
     S.cat = '全部';
     const cats = allCats().filter(c => counts[c]);
-    $('#list').innerHTML = cats.length ? `<div class="grid">${cats.map(c =>
-      `<button class="tile" data-cat="${esc(c)}" onclick="goCat(this.dataset.cat)"><div class="ic">${catIcon(c)}</div><div class="nm">${esc(c)}</div><div class="ct">${counts[c]} 筆</div></button>`).join('')}</div>`
-      : '<div class="empty">還沒有資料<br>按右下角「＋ 新增」，或從「⋯ → 設定」裡「從 Word 匯入」</div>';
+    const favs = items.filter(i => i.fav);
+    if (!cats.length) { $('#list').innerHTML = '<div class="empty">還沒有資料<br>按右下角「＋ 新增」，或從「⋯ → 設定」裡「從 Word 匯入」</div>'; return; }
+    $('#list').innerHTML =
+      (favs.length ? `<div class="sec">⭐ 常用</div>${rowsHtml(favs, true)}` : '') +
+      (tidyCount() ? `<div class="banner"><span style="flex:1">⚡ 有 <b>${tidyCount()}</b> 筆的帳號密碼還混在「內容」裡</span><button class="btn small" onclick="showAutoTidy()">一鍵整理</button></div>` : '') +
+      `<div class="sec">分類</div><div class="grid" style="margin-top:0">${cats.map(c =>
+        `<button class="tile" data-cat="${esc(c)}" onclick="goCat(this.dataset.cat)"><div class="ic">${catIcon(c)}</div><div class="nm">${esc(c)}</div><div class="ct">${counts[c]} 筆</div></button>`).join('')}</div>` +
+      (favs.length ? '' : '<p class="note" style="margin-top:14px">小提示：打開任何一筆，按右上角 ☆ 就能加到「常用」，以後打開首頁就看得到。</p>');
     return;
   }
   const list = items.filter(i => i.cat === S.cat);
   $('#list').innerHTML = `<div class="backbar"><button class="icon-btn" onclick="goCat('全部')">‹ 返回</button>
-      <span class="ttl">${catIcon(S.cat)} ${esc(S.cat)}</span><span class="ct">${list.length} 筆</span></div>` + cardsHtml(list);
+      <span class="ttl">${catIcon(S.cat)} ${esc(S.cat)}</span><span class="ct">${list.length} 筆</span></div>` + rowsHtml(list, false);
 }
-function cardsHtml(list) {
-  return list.slice().sort((a, b) => (a.title || '').localeCompare(b.title || '', 'zh-Hant')).map(i => {
-    const sub = i.user || '';
-    let body = '';
-    if (S.open === i.id) {
-      const noteRows = (i.note || '').split('\n').filter(l => l.trim()).map((l, n) =>
-        `<div class="row"><span class="v mono">${esc(l)}</span><button class="btn ghost small" onclick="copyLine('${i.id}',${n})">複製</button></div>`).join('');
-      body = `<div class="card-body">
-        ${i.user ? `<div class="row"><span class="k">帳號</span><span class="v mono">${esc(i.user)}</span><button class="btn ghost small" onclick="copyField('${i.id}','user')">複製</button></div>` : ''}
-        ${i.pass ? `<div class="row"><span class="k">密碼</span><span class="v mono" id="pv-${i.id}">••••••••</span>
-          <button class="btn ghost small" onclick="togglePw('${i.id}',this)">顯示</button>
-          <button class="btn ghost small" onclick="copyField('${i.id}','pass')">複製</button></div>` : ''}
-        ${i.url ? `<div class="row"><span class="k">網址</span><span class="v"><a href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener noreferrer">${esc(i.url)}</a></span></div>` : ''}
-        ${noteRows ? `<div class="note" style="margin-top:8px">內容</div>${noteRows}` : ''}
-        <div class="note" style="margin-top:8px">最後更新：${esc(i.updated || '')}</div>
-        <div class="actions"><button class="btn ghost small" onclick="askDelete('${i.id}')">刪除</button>
-          <button class="btn small" onclick="editItem('${i.id}')">編輯</button></div></div>`;
+function initial(t) { const c = Array.from(String(t || '?').trim())[0] || '?'; return esc(c.toUpperCase()); }
+function rowsHtml(list, showCat) {
+  return '<div class="list">' + list.slice().sort((a, b) => (a.title || '').localeCompare(b.title || '', 'zh-Hant')).map(i =>
+    `<div class="list-row" onclick="openItem('${i.id}')"><div class="av">${initial(i.title)}</div>
+      <div class="main"><div class="t">${i.fav ? '⭐ ' : ''}${esc(i.title)}</div>${(i.user || showCat) ? `<div class="u">${showCat ? esc(i.cat) + (i.user ? '・' : '') : ''}${esc(i.user || '')}</div>` : ''}</div>
+      <span class="chev">›</span></div>`).join('') + '</div>';
+}
+function detailHtml(i) {
+  const lines = (i.note || '').split('\n').filter(l => l.trim());
+  const back = S.q.trim() ? '‹ 搜尋結果' : (S.cat !== '全部' ? '‹ ' + esc(S.cat) : '‹ 首頁');
+  return `<div class="dtl-head"><button class="icon-btn" onclick="closeItem()">${back}</button><span class="sp"></span>
+      <button class="icon-btn" title="${i.fav ? '取消常用' : '加到常用'}" onclick="toggleFav('${i.id}')">${i.fav ? '⭐' : '☆'}</button>
+      <button class="btn small" onclick="editItem('${i.id}')">編輯</button></div>
+    <div class="dtl-title">${esc(i.title)}</div>
+    <span class="badge">${catIcon(i.cat)} ${esc(i.cat)}</span>
+    ${i.user ? `<div class="field"><div class="lbl">帳號</div><div class="frow"><span class="val">${esc(i.user)}</span>
+      <button class="btn ghost small" onclick="copyField('${i.id}','user')">複製</button></div></div>` : ''}
+    ${i.pass ? `<div class="field"><div class="lbl">密碼</div><div class="frow"><span class="val" id="pv-${i.id}">••••••••</span>
+      <button class="btn ghost small" onclick="togglePw('${i.id}',this)">顯示</button>
+      <button class="btn small" onclick="copyField('${i.id}','pass')">複製</button></div></div>` : ''}
+    ${i.url ? `<div class="field"><div class="lbl">網址</div><div class="frow"><span class="val" style="font-family:inherit;font-size:15px">${esc(i.url)}</span>
+      <a class="btn ghost small" href="${esc(safeUrl(i.url))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">開啟</a></div></div>` : ''}
+    ${lines.length ? `<div class="field"><div class="lbl">內容（點一下任一行就能複製）</div>${lines.map((l, n) =>
+      `<div class="tapline" onclick="copyLine('${i.id}',${n})"><span class="val">${esc(l)}</span><span class="ci">📋 複製</span></div>`).join('')}</div>` : ''}
+    ${(!i.user && !i.pass && lines.length) ? `<div class="tip">💡 這筆的帳號密碼都放在「內容」裡。按右上角「編輯」，用「快速整理」就能把帳號、密碼放到專用欄位，密碼會自動隱藏，複製也更方便。</div>` : ''}
+    <p class="note" style="margin-top:14px">最後更新：${esc(i.updated || '')}</p>
+    <button class="btn ghost small" style="color:var(--danger);margin-top:4px" onclick="askDelete('${i.id}')">刪除這筆</button>`;
+}
+// ---------- 一鍵自動整理（只在這台裝置上判斷） ----------
+const SEP = '(?:\\s*[:：=]\\s*|\\s+|(?=[A-Za-z0-9!@#$%^&*._+-]))';
+const LBL_USER = new RegExp('^(?:帳號|帳戶|账号|用戶名|使用者名稱|使用者|登入帳號|會員帳號|ID|account|acct|user(?:name)?|login|e-?mail|信箱)' + SEP, 'i');
+const LBL_PASS = new RegExp('^(?:密碼|密码|登入密碼|pw|pwd|pass(?:word)?|passcode|PIN)' + SEP, 'i');
+const LBL_URL = new RegExp('^(?:網址|網站|url|website)' + SEP, 'i');
+const isEmail = l => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l);
+const isPhone = l => /^(?:\+?886-?|0)9\d{2}-?\d{3}-?\d{3}$/.test(l.replace(/\s/g, ''));
+const isUrl = l => /^(?:https?:\/\/|www\.)\S+$/i.test(l);
+const isPw = l => l.length >= 3 && l.length <= 40 && !/\s/.test(l) && !/[一-鿿]/.test(l) && !isEmail(l) && !isUrl(l);
+function tidySuggest(i) {
+  if (i.user || i.pass) return null;
+  const lines = (i.note || '').split('\n').map(x => x.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  let user = '', pass = '', url = '', unsure = false; const used = new Set();
+  lines.forEach((l, k) => {
+    if (!pass && LBL_PASS.test(l)) { const v = l.replace(LBL_PASS, '').trim(); if (v) { pass = v; used.add(k); return; } }
+    if (!user && LBL_USER.test(l)) { const v = l.replace(LBL_USER, '').trim(); if (v) { user = v; used.add(k); return; } }
+    if (!url && LBL_URL.test(l)) { const v = l.replace(LBL_URL, '').trim(); if (v) { url = v; used.add(k); return; } }
+  });
+  if (!url) { const k = lines.findIndex((l, n) => !used.has(n) && isUrl(l)); if (k >= 0) { url = lines[k]; used.add(k); } }
+  let uk = -1;
+  if (!user) { uk = lines.findIndex((l, n) => !used.has(n) && (isEmail(l) || isPhone(l))); if (uk >= 0) { user = lines[uk]; used.add(uk); } }
+  else uk = lines.findIndex(l => LBL_USER.test(l));
+  if (!pass) {
+    if (uk >= 0 && uk + 1 < lines.length && !used.has(uk + 1) && isPw(lines[uk + 1])) { pass = lines[uk + 1]; used.add(uk + 1); }
+    else {
+      const rest = lines.map((l, n) => n).filter(n => !used.has(n) && isPw(lines[n]));
+      if (user && rest.length === 1) { pass = lines[rest[0]]; used.add(rest[0]); }
+      else if (!user && lines.length === 2 && rest.length === 2) { user = lines[0]; pass = lines[1]; used.add(0); used.add(1); unsure = true; }
+      else if (!user && rest.length === 1 && lines.filter((l, n) => !used.has(n)).length === 1) { pass = lines[rest[0]]; used.add(rest[0]); unsure = true; }
     }
-    const badge = S.q.trim() ? `<span class="badge">${esc(i.cat)}</span>` : '';
-    return `<div class="card"><div class="card-head" onclick="toggleOpen('${i.id}')">
-        <div class="main"><div class="t">${esc(i.title)}</div>${sub ? `<div class="u">${esc(sub)}</div>` : ''}</div>${badge}</div>${body}</div>`;
-  }).join('');
+  }
+  if (!user && !pass) return null;
+  return { user, pass, url, note: lines.filter((l, n) => !used.has(n)).join('\n'), unsure };
+}
+function tidyCount() { return S.vault ? S.vault.items.filter(i => tidySuggest(i)).length : 0; }
+function maskPw(p) { return p.length <= 2 ? '••' : p.slice(0, 2) + '•'.repeat(Math.min(p.length - 2, 8)); }
+let TIDY = [];
+function showAutoTidy() {
+  TIDY = S.vault.items.map(i => ({ i, s: tidySuggest(i) })).filter(x => x.s)
+    .sort((a, b) => (a.i.cat + a.i.title).localeCompare(b.i.cat + b.i.title, 'zh-Hant'));
+  if (!TIDY.length) { openModal(`<h2>⚡ 自動整理</h2><p class="note">目前沒有需要整理的資料，或是剩下的資料我判斷不出帳號密碼，可以打開那一筆用「編輯 → 快速整理」手動處理。</p><div class="btn-row"><button class="btn" onclick="closeModal()">好</button></div>`); return; }
+  openModal(`<h2>⚡ 自動整理帳號密碼</h2>
+    <p class="note">我從 ${TIDY.length} 筆資料的「內容」裡找到帳號或密碼。請確認後按「套用」，不對的取消勾選即可（之後也能再用「編輯」修改）。標「請確認」的是比較沒把握的。</p>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0">
+      <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;margin:0"><input type="checkbox" id="t-show" style="width:auto" onchange="renderTidy()"> 顯示完整密碼</label>
+      <button class="btn ghost small" onclick="document.querySelectorAll('.t-cb').forEach(x=>x.checked=true);updTidyBtn()">全選</button>
+      <button class="btn ghost small" onclick="document.querySelectorAll('.t-cb').forEach(x=>x.checked=false);updTidyBtn()">全不選</button></div>
+    <div id="t-list"></div>
+    <div class="sheet-actions"><button class="btn ghost" onclick="closeModal()">取消</button>
+      <button class="btn" id="t-go" onclick="applyTidy()">套用</button></div>`, true);
+  renderTidy();
+}
+function renderTidy() {
+  const show = $('#t-show') && $('#t-show').checked;
+  const checked = new Set(Array.from(document.querySelectorAll('.t-cb')).filter(x => x.checked).map(x => +x.value));
+  const first = !document.querySelector('.t-cb');
+  $('#t-list').innerHTML = TIDY.map((x, n) => `<div class="ar"><input type="checkbox" class="t-cb" value="${n}" ${first ? (x.s.unsure ? '' : 'checked') : (checked.has(n) ? 'checked' : '')} onchange="updTidyBtn()">
+    <div class="main"><div class="t">${esc(x.i.title)} <span class="badge">${esc(x.i.cat)}</span>${x.s.unsure ? ' <span class="badge" style="background:#fdecea;color:var(--danger)">請確認</span>' : ''}</div>
+      ${x.s.user ? `<div class="kv">帳號 → <b>${esc(x.s.user)}</b></div>` : ''}
+      ${x.s.pass ? `<div class="kv">密碼 → <b>${esc(show ? x.s.pass : maskPw(x.s.pass))}</b></div>` : ''}
+      ${x.s.url ? `<div class="kv">網址 → <b>${esc(x.s.url)}</b></div>` : ''}
+      ${x.s.note ? `<div class="kv">內容留下：${esc(x.s.note.split('\n').join('｜'))}</div>` : ''}</div></div>`).join('');
+  updTidyBtn();
+}
+function updTidyBtn() { const n = document.querySelectorAll('.t-cb:checked').length; const b = $('#t-go'); b.textContent = n ? `套用 ${n} 筆` : '套用'; b.disabled = !n; }
+async function applyTidy() {
+  const pick = Array.from(document.querySelectorAll('.t-cb:checked')).map(x => TIDY[+x.value]);
+  if (!pick.length) return;
+  setBtn('#t-go', true, '整理中…');
+  const t = nowStr();
+  try {
+    await mutate(v => {
+      pick.forEach(({ i, s: sg }) => {
+        const x = v.items.find(y => y.id === i.id);
+        if (!x || x.user || x.pass) return;
+        x.user = sg.user; x.pass = sg.pass; if (sg.url && !x.url) x.url = sg.url; x.note = sg.note; x.updated = t;
+      });
+    });
+    closeModal(); renderList(); toast(`已整理 ${pick.length} 筆`);
+  } catch (e) { setBtn('#t-go', false, '套用'); toast('儲存失敗：' + errText(e)); }
+}
+async function toggleFav(id) {
+  const now = !(item(id) || {}).fav;
+  try { await mutate(v => { const x = v.items.find(y => y.id === id); if (x) x.fav = now; }); renderList(); toast(now ? '已加到常用' : '已從常用移除'); }
+  catch (e) { toast('儲存失敗：' + errText(e)); }
 }
 function safeUrl(u) { u = String(u).trim(); return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
-function toggleOpen(id) { S.open = S.open === id ? null : id; renderList(); }
-function copyField(id, f) { const i = item(id); if (i) copyText(i[f]); }
+function toggleOpen(id) { openItem(id); }
+function copyField(id, f) { const i = item(id); if (i) copyText(i[f], f === 'pass' ? '已複製密碼' : '已複製帳號'); }
 function copyLine(id, n) { const i = item(id); if (!i) return; const l = (i.note || '').split('\n').filter(x => x.trim())[n] || ''; copyText(l.trim()); }
 function togglePw(id, btn) {
   const el = $('#pv-' + id), i = item(id);
@@ -392,38 +542,88 @@ function togglePw(id, btn) {
 }
 
 // ---------- 視窗 ----------
-function openModal(h) { $('#modal-root').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${h}</div></div>`; }
+function openModal(h, sticky) { $('#modal-root').innerHTML = `<div class="modal-bg" ${sticky ? '' : 'onclick="if(event.target===this)closeModal()"'}><div class="modal">${h}</div></div>`; }
 function closeModal() { $('#modal-root').innerHTML = ''; }
 
+let EDIT = null;
 function editItem(id) {
   const i = id ? item(id) : { cat: S.cat !== '全部' ? S.cat : S.vault.cats[0], title: '', user: '', pass: '', url: '', note: '' };
-  const cats = allCats();
-  openModal(`<h2>${id ? '編輯' : '新增'}</h2>
-    <label>分類</label><select id="f-cat">${cats.map(c => `<option ${c === i.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-    <label>名稱（例如：Gmail、玉山銀行、Uber Eats 商家）</label><input id="f-title" value="${esc(i.title)}">
-    <label>帳號 / Email / 手機</label><input id="f-user" value="${esc(i.user)}" autocomplete="off" autocapitalize="off">
+  EDIT = { id: id || '', cat: i.cat, cats: allCats(), orig: JSON.stringify([i.cat, (i.title || '').trim(), (i.user || '').trim(), i.pass || '', (i.url || '').trim(), i.note || '']) };
+  if (!EDIT.cats.includes(i.cat)) EDIT.cats.push(i.cat);
+  openModal(`<h2>${id ? '編輯' : '新增一筆'}</h2>
+    <label>分類</label><div class="cat-chips" id="f-cats"></div>
+    <label>名稱 *</label><input id="f-title" value="${esc(i.title)}" placeholder="例如：Gmail、玉山銀行、Uber Eats 商家">
+    <label>帳號 / Email / 手機</label><input id="f-user" value="${esc(i.user)}" autocomplete="off" autocapitalize="off" placeholder="可不填">
     <label>密碼</label>
-    <div class="pw-wrap"><input id="f-pass" type="password" value="${esc(i.pass)}" autocomplete="new-password" autocapitalize="off">
-      <button class="btn ghost small" onclick="const p=$('#f-pass');p.type=p.type==='password'?'text':'password'">👁</button>
-      <button class="btn ghost small" title="產生強密碼" onclick="const p=$('#f-pass');p.value=genPw(16);p.type='text'">🎲</button></div>
-    <label>網址（可不填）</label><input id="f-url" value="${esc(i.url)}" autocapitalize="off" inputmode="url">
-    <label>內容 / 備註（每一行都可以單獨複製）</label><textarea id="f-note">${esc(i.note)}</textarea>
-    <div class="btn-row"><button class="btn ghost" onclick="closeModal()">取消</button>
-      <button id="f-save" class="btn" onclick="saveItem('${id || ''}')">儲存</button></div>
-    <div id="f-msg" class="msg"></div>`);
+    <div class="pw-wrap"><input id="f-pass" type="${id ? 'password' : 'text'}" value="${esc(i.pass)}" autocomplete="new-password" autocapitalize="off" placeholder="可不填">
+      <button class="btn ghost small" title="顯示／隱藏" onclick="const p=$('#f-pass');p.type=p.type==='password'?'text':'password'">👁</button>
+      <button class="btn ghost small" title="產生強密碼" onclick="const p=$('#f-pass');p.value=genPw(16);p.type='text';toast('已產生 16 碼強密碼')">🎲 產生</button></div>
+    <label>網址</label><input id="f-url" value="${esc(i.url)}" autocapitalize="off" inputmode="url" placeholder="可不填">
+    <label>內容 / 備註</label><textarea id="f-note" oninput="renderQuick()" placeholder="安全提問、PIN 提示、誰在用…">${esc(i.note)}</textarea>
+    <div id="f-quick"></div>
+    <div id="f-msg" class="msg"></div>
+    <div class="sheet-actions"><button class="btn ghost" id="f-cancel" onclick="cancelEdit()">取消</button>
+      <button id="f-save" class="btn" onclick="saveItem()">儲存</button></div>`, true);
+  renderEditCats(); renderQuick();
+  if (!id) setTimeout(() => $('#f-title').focus(), 80);
 }
-async function saveItem(id) {
-  const it = { cat: $('#f-cat').value, title: $('#f-title').value.trim(), user: $('#f-user').value.trim(),
-    pass: $('#f-pass').value, url: $('#f-url').value.trim(), note: $('#f-note').value, updated: nowStr() };
-  if (!it.title) return msg('請輸入名稱', '#f-msg');
+function renderEditCats() {
+  $('#f-cats').innerHTML = EDIT.cats.map((c, n) => `<button class="chip ${c === EDIT.cat ? 'on' : ''}" onclick="EDIT.cat=EDIT.cats[${n}];renderEditCats()">${catIcon(c)} ${esc(c)}</button>`).join('') +
+    `<button class="chip" onclick="newEditCat()">＋ 新分類</button>`;
+}
+function newEditCat() {
+  if ($('#f-newcat')) return $('#f-newcat').focus();
+  $('#f-cats').insertAdjacentHTML('beforeend', `<div style="display:flex;gap:6px;width:100%;margin-top:4px"><input id="f-newcat" placeholder="新分類名稱" style="padding:8px 10px">
+    <button class="btn small" onclick="const v=$('#f-newcat').value.trim();if(v){if(!EDIT.cats.includes(v))EDIT.cats.push(v);EDIT.cat=v;}renderEditCats()">加入</button></div>`);
+  setTimeout(() => $('#f-newcat').focus(), 50);
+}
+function renderQuick() {
+  const lines = $('#f-note').value.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) { $('#f-quick').innerHTML = ''; return; }
+  $('#f-quick').innerHTML = `<div class="field" style="margin-top:8px"><div class="lbl">⚡ 快速整理：把內容裡的某一行放到欄位（放過去後會從內容移除）</div>${lines.map((l, n) =>
+    `<div class="qline"><span class="val">${esc(l)}</span>
+      <button class="btn ghost" onclick="moveLine(${n},'f-user')">帳號</button>
+      <button class="btn ghost" onclick="moveLine(${n},'f-pass')">密碼</button>
+      <button class="btn ghost" onclick="moveLine(${n},'f-url')">網址</button></div>`).join('')}</div>`;
+}
+function moveLine(n, field) {
+  const ta = $('#f-note');
+  const all = ta.value.split('\n'); let k = -1, cnt = -1;
+  for (let j = 0; j < all.length; j++) { if (all[j].trim()) { cnt++; if (cnt === n) { k = j; break; } } }
+  if (k < 0) return;
+  const v = all[k].trim().replace(/^(帳號|帳戶|ID|account|user(name)?|密碼|pw|password|pass|網址|url)\s*[:：]\s*/i, '');
+  $('#' + field).value = v; all.splice(k, 1); ta.value = all.join('\n');
+  if (field === 'f-pass') $('#f-pass').type = 'text';
+  renderQuick(); toast(field === 'f-user' ? '已放到帳號' : field === 'f-pass' ? '已放到密碼' : '已放到網址');
+}
+function editDirty() {
+  return JSON.stringify([EDIT.cat, $('#f-title').value.trim(), $('#f-user').value.trim(), $('#f-pass').value, $('#f-url').value.trim(), $('#f-note').value]) !== EDIT.orig;
+}
+function cancelEdit() {
+  const b = $('#f-cancel');
+  if (editDirty() && b.dataset.confirm !== '1') {
+    b.dataset.confirm = '1'; b.textContent = '確定不儲存？'; b.style.color = 'var(--danger)';
+    setTimeout(() => { if (b.isConnected) { b.dataset.confirm = ''; b.textContent = '取消'; b.style.color = ''; } }, 3000);
+    return;
+  }
+  closeModal();
+}
+async function saveItem() {
+  const id = EDIT.id;
+  const old = id ? item(id) : null;
+  const it = { cat: EDIT.cat, title: $('#f-title').value.trim(), user: $('#f-user').value.trim(),
+    pass: $('#f-pass').value, url: $('#f-url').value.trim(), note: $('#f-note').value, fav: !!(old && old.fav), updated: nowStr() };
+  if (!it.title) { msg('請輸入名稱', '#f-msg'); $('#f-title').focus(); return; }
   setBtn('#f-save', true, '儲存中…');
   const nid = id || newId();
   try {
     await mutate(v => {
       const idx = v.items.findIndex(x => x.id === nid);
       if (idx >= 0) v.items[idx] = Object.assign({ id: nid }, it); else v.items.push(Object.assign({ id: nid }, it));
+      if (!v.cats.includes(it.cat)) v.cats.push(it.cat);
     });
-    closeModal(); S.open = nid; renderList(); toast('已儲存');
+    closeModal(); S.q = ''; const qi = $('#q'); if (qi) { qi.value = ''; $('#q-clear').style.display = 'none'; }
+    S.cat = it.cat; S.itemId = nid; renderList(); window.scrollTo(0, 0); toast(id ? '已儲存' : '已新增');
   } catch (e) { setBtn('#f-save', false, '儲存'); msg('儲存失敗：' + errText(e), '#f-msg'); }
 }
 function askDelete(id) {
@@ -434,7 +634,7 @@ function askDelete(id) {
 }
 async function doDelete(id) {
   setBtn('#d-go', true, '刪除中…');
-  try { await mutate(v => { v.items = v.items.filter(x => x.id !== id); }); S.open = null; closeModal(); renderList(); toast('已刪除'); }
+  try { await mutate(v => { v.items = v.items.filter(x => x.id !== id); }); S.itemId = null; closeModal(); renderList(); toast('已刪除'); }
   catch (e) { setBtn('#d-go', false, '確定刪除'); msg('刪除失敗：' + errText(e), '#d-msg'); }
 }
 
