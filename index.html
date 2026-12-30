@@ -134,6 +134,7 @@ const CONFIG = {
   STORE_ID: 'gaga',                  // 這台裝置記住通行碼用的名稱
   IDLE_MINUTES: 5,
   DEFAULT_CATS: ['FULL MOON 店裡', '外送平台', 'GaGa', 'GaGa 媽媽（咪）', 'GaGa 爸爸', '銀行金融', '其他'],
+  PCLOUD_CLIENT_ID: 'ioiyvrYqLtY',      // pCloud App（連接 pCloud 用）
   IMPORT_SKIP: []                     // 從 Word 匯入時預設不勾選的分類（可自行加入）
 };
 // =========================================
@@ -249,7 +250,15 @@ async function boot() {
   if (!gasUrl() || !S.appKey) return showKey();
   app('<div class="center"><h1>' + esc(CONFIG.APP_NAME) + '</h1><p class="note">正在讀取資料…</p></div>');
   try {
+    const pt = sessionStorage.getItem('pc-token');
+    if (pt) {
+      sessionStorage.removeItem('pc-token');
+      app('<div class="center"><h1>' + esc(CONFIG.APP_NAME) + '</h1><p class="note">正在把資料搬到 pCloud…</p></div>');
+      await cloud('setPcloud', { token: pt, host: sessionStorage.getItem('pc-host') || 'api.pcloud.com' });
+      toast('已改存到 pCloud');
+    }
     const d = await cloud('load');
+    S.storage = d.storage || '';
     if (!d.exists) return showSetup();
     const f = JSON.parse(d.content);
     S.salt = f.salt; S.iter = f.iter || ITER; S.hash = d.hash; S._data = f.data;
@@ -658,6 +667,10 @@ function showSettings() {
     <h3>主密碼</h3>
     <button class="btn ghost small" onclick="showRekey()">更換主密碼…</button>
 
+    <h3>資料存放位置</h3>
+    <p class="note">${S.storage === 'pcloud' ? '✅ 加密資料存在 pCloud。' : '目前加密資料存在 Google 雲端硬碟。按下面按鈕，在 pCloud 按「Allow」，就會自動搬到 pCloud。'}</p>
+    ${S.storage === 'pcloud' ? '' : '<button class="btn ghost small" onclick="connectPcloud()">連接 pCloud</button>'}
+
     <h3>備份</h3>
     <p class="note">pCloud 每次存檔都會自動保留舊版本。也可以另外下載一份加密備份（打開仍需要主密碼）。</p>
     <button class="btn ghost small" onclick="downloadBackup()">下載加密備份</button>
@@ -908,6 +921,15 @@ async function autoSync() {
 setInterval(autoSync, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { idleCheck(); autoSync(); } });
 
+// 連接 pCloud：到 pCloud 按允許後會帶著授權回到這頁，由 boot() 交給中繼站
+function connectPcloud() {
+  location.href = 'https://my.pcloud.com/oauth2/authorize?client_id=' + encodeURIComponent(CONFIG.PCLOUD_CLIENT_ID) +
+    '&response_type=token&redirect_uri=' + encodeURIComponent(location.origin + location.pathname);
+}
+if (location.hash.indexOf('access_token=') >= 0) {
+  try { const q = new URLSearchParams(location.hash.slice(1)); sessionStorage.setItem('pc-token', q.get('access_token') || ''); sessionStorage.setItem('pc-host', q.get('hostname') || 'api.pcloud.com'); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+}
 boot();
 </script>
 </body>
