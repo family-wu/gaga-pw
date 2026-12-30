@@ -668,8 +668,7 @@ function showSettings() {
     <button class="btn ghost small" onclick="showRekey()">更換主密碼…</button>
 
     <h3>資料存放位置</h3>
-    <p class="note">${S.storage === 'pcloud' ? '✅ 加密資料存在 pCloud。' : '目前加密資料存在 Google 雲端硬碟。按下面按鈕，在 pCloud 按「Allow」，就會自動搬到 pCloud。'}</p>
-    ${S.storage === 'pcloud' ? '' : '<button class="btn ghost small" onclick="connectPcloud()">連接 pCloud</button>'}
+    <p class="note">${S.storage === 'pcloud' ? '✅ 加密資料存在 pCloud。' : '加密資料存在 Google 雲端硬碟（檔案很小，不佔空間）。'}</p>
 
     <h3>備份</h3>
     <p class="note">pCloud 每次存檔都會自動保留舊版本。也可以另外下載一份加密備份（打開仍需要主密碼）。</p>
